@@ -1,0 +1,37 @@
+# The invite store holds the codes that let friends in. Never commit it.
+server/invites.json
+server/node_modules/
+server/*.log
+.DS_Store
+# The key that opens raymalone.com/vrstats.html. Never commit it.
+server/stats-key.txt
+# Where the join texts go (a phone number). Never commit it.
+server/notify.json
+# Saved avatars (hashes of their secret codes). Never commit it.
+server/looks.json
+# Ray's code for the lab (hashed). Never commit it.
+server/ray-code.txt
+server/mini-ray.txt
+# What players wrote to each other on their phones. Private: never commit it.
+server/messages.jsonl
+# Names, hashed pictures, friends and waiting messages. Private: never commit it.
+server/accounts.json
+server/accounts.json.new
+
+# Fresh recordings of the spoken lines, before they are made small (voix/).
+server/voix-out/
+
+# The public halves of the keys of Ray's own devices. Never commit it.
+server/ray-devices.json
+# Other networks that count as home for Ray's own devices (addresses). Never commit it.
+server/ray-home.json
+
+# Notes and skills stay off GitHub, always.
+*.md
+*.MD
+*.skill
+skills/
+.claude/
+CLAUDE*
+AGENTS*
+server/ray-away.json
