@@ -3,10 +3,10 @@
    gathers where things meet, for the downtown street.
      ?reel=0   the street as it was, to compare
    No picture is loaded for it, no shape changes, nothing is mirrored.
-   REEL 0 off, 1 the old iPads (contact shade only), 2 phones and Quest 2, 3 full
+   REEL 0 off, 1 the old iPads (contact shade only), 1.5 Quest 2 (contact shade and stains: no relief, no shine), 2 phones, 3 full
    --------------------------------------------------------------------------- */
-import { FLAT, THRIFT } from './lean.js';
-export const REEL = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('reel') === '0') ? 0 : FLAT ? 1 : THRIFT ? 2 : 3;
+import { FLAT, THRIFT, HEADSET2 } from './lean.js';
+export const REEL = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('reel') === '0') ? 0 : FLAT ? 1 : HEADSET2 ? 1.5 : THRIFT ? 2 : 3;
 const FAR = REEL === 3 ? '10., 42.' : '6., 24.';
 const v3 = a => { const l = Math.hypot(...a); return `vec3( ${a.map(v => (v / l).toFixed(4)).join(', ')} )`; };
 
@@ -14,7 +14,7 @@ const v3 = a => { const l = Math.hypot(...a); return `vec3( ${a.map(v => (v / l)
 export const WALL_HEAD = 'float reW = 0., reH = 0.;\n';
 export const wallLook = sun => !REEL ? '' : `
 	{ float wy = max( 0., vShP.y ); float foot = 1. - .48 * exp( -wy / .55 ) - .16 * exp( -wy / 2.6 );
-${REEL > 1 ? `	  float rim = texture2D( map, vMapUv, 3.6 ).a; foot *= 1. - .34 * smoothstep( .79, .95, rim );
+${REEL >= 2 ? `	  float rim = texture2D( map, vMapUv, 3.6 ).a; foot *= 1. - .34 * smoothstep( .79, .95, rim );
 	  vec3 rx = dFdx( vShP ), ry = dFdy( vShP ), N = normalize( cross( rx, ry ) ), V = cameraPosition - vShP; float di = length( V ); V /= di; if ( dot( N, V ) < 0. ) N = -N;
 	  float hx = dFdx( reH ) * .021, hy = dFdy( reH ) * .021; vec3 r1 = cross( ry, N ), r2 = cross( N, rx ); float dt = dot( rx, r1 ), k = reW * ( 1. - smoothstep( ${FAR}, di ) ) * ( 1. - smoothstep( .007, .024, max( length( rx ), length( ry ) ) ) );   /* finer than a dot: no relief, or it glitters */
 	  vec3 gr = sign( dt ) * ( hx * r1 + hy * r2 ) / max( abs( dt ), 1e-7 ); gr *= min( 1., .9 / max( .001, length( gr ) ) ); vec3 P = normalize( N - gr * k ), S = ${v3(sun)};
@@ -23,7 +23,9 @@ ${REEL > 1 ? `	  float rim = texture2D( map, vMapUv, 3.6 ).a; foot *= 1. - .34 *
 	  float rough = clamp( ( vKind > 4.5 && vKind < 5.5 ? .66 : .84 ) + .30 * ( layN( w * 1.3 + 5. ) - .5 ) - .10 * ( reH - 1. ), .35, 1. );
 	  float lit = 1. + k * ( dot( P - N, S ) * 1.9 * shS * ( 1. - uNight ) + ( P.y - N.y ) * mix( .75, 1.5, uNight ) );
 	  diffuseColor.rgb *= mix( 1., wear, reW ) * max( .25, lit );
-	  diffuseColor.rgb += uWall * k * shS * ( 1. - uNight ) * ( 1. - rough ) * .55 * pow( max( 0., dot( normalize( V + S ), P ) ), mix( 70., 9., rough ) ) * vec3( 1., .95, .86 );` : ''}
+	  diffuseColor.rgb += uWall * k * shS * ( 1. - uNight ) * ( 1. - rough ) * .55 * pow( max( 0., dot( normalize( V + S ), P ) ), mix( 70., 9., rough ) ) * vec3( 1., .95, .86 );` : REEL > 1 ? `	  foot *= 1. - .34 * smoothstep( .79, .95, texture2D( map, vMapUv, 3.6 ).a );
+	  vec3 gn = cross( dFdx( vShP ), dFdy( vShP ) ); vec2 w = vec2( abs( gn.x ) > abs( gn.z ) ? vShP.z + 40.7 : vShP.x, vShP.y );
+	  diffuseColor.rgb *= 1. - .42 * reW * smoothstep( .30, .62, layN( vec2( w.x * 2.6, w.y * .11 ) ) * layN( w * .21 + 3.7 ) );` : ''}
 	  diffuseColor.rgb *= mix( 1., foot, vKind > .5 ? 1. : .6 ); }`;
 
 /* ---- the ground: darker against the houses and in the gutter; the shine is not the same everywhere ---- */
